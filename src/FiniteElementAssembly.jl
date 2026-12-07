@@ -421,6 +421,7 @@ struct FiniteElementCoordinate{Tbc <: AbstractBoundaryCondition}
                     result = 0.0
                     for l in 1:nquad
                         xz = scale * zz[l] + shift
+                        # include Jacobian factor in the weights
                         result += (wz[l]*lagrange_poly(ith_lpoly_data,zz[l])*
                                     weight_function(xz)::Float64)
                     end
@@ -431,10 +432,6 @@ struct FiniteElementCoordinate{Tbc <: AbstractBoundaryCondition}
                 @. wgts[igrid_full[1,j]:igrid_full[ngrid,j]] += wgts_nodes[1:ngrid]*scale
                 k = 2
             end
-            # include Jacobian factor consistent with original grid
-            # for i in 1:n_global
-            #     wgts[i] *= weight_function(grid[i])::Float64
-            # end
         else
             grid[1] = 0.0
             wgts[1] = 1.0
