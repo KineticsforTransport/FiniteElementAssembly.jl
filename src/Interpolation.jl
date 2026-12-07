@@ -32,15 +32,16 @@ function get_ielement(xval::Float64,
         xebs = xcoord.element_boundaries
         nelement = xcoord.nelement
         tolerance = eps(Float64)
+        endpoint_tolerance = 100.0 * tolerance
         i = 1 # lower limit
         k = nelement+1 # upper limit
         # check extreme limits before main bisection loop
         xi = xebs[i] - xval
         xk = xebs[k] - xval
-        if abs(xi) < tolerance
+        if abs(xi) < endpoint_tolerance
             # xval is xebs[i], so in element i
             return i
-        elseif abs(xk) < tolerance
+        elseif abs(xk) < endpoint_tolerance
             # xval is xebs[k], so in element k - 1
             return k - 1 # ielement range is 1:nelement, but we have nelement+1 boundaries
         elseif xk*xi > tolerance # positive if root not in [xebs[i],xebs[k]]
@@ -54,7 +55,7 @@ function get_ielement(xval::Float64,
         # lower limit index in the loops below
         while k - i > 1
             xj = xebs[j] - xval
-            if abs(xj) < tolerance
+            if abs(xj) < endpoint_tolerance
                 # ielement = j - div(j , nelement + 1)
                 # j is always < nelement + 1, so no need for additional div(j, nelement + 1) term
                 ielement = j
