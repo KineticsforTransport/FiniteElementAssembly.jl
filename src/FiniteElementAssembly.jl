@@ -410,6 +410,8 @@ struct FiniteElementCoordinate{Tbc <: AbstractBoundaryCondition}
             zz, wz = gausslegendre(nquad)
             k = 1
             for j in 1:nelement
+                scale = element_scale[j]
+                shift = element_shift[j]
                 # extract reference nodes
                 x_nodes = element_data[j].lpoly_data.x_nodes
                 # calculate weights on the reference nodes
@@ -418,20 +420,17 @@ struct FiniteElementCoordinate{Tbc <: AbstractBoundaryCondition}
                     ith_lpoly_data = element_data[j].lpoly_data.lpoly_data[i]
                     result = 0.0
                     for l in 1:nquad
-                        result += wz[l]*lagrange_poly(ith_lpoly_data,zz[l])
+                        xz = scale * zz[l] + shift
+                        # include Jacobian factor in the weights
+                        result += (wz[l]*lagrange_poly(ith_lpoly_data,zz[l])*
+                                    weight_function(xz)::Float64)
                     end
                     wgts_nodes[i] = result
                 end
                 # put this data into the global arrays
-                scale = element_scale[j]
-                shift = element_shift[j]
                 @. grid[igrid_full[k,j]:igrid_full[ngrid,j]] = x_nodes[k:ngrid]*scale + shift
                 @. wgts[igrid_full[1,j]:igrid_full[ngrid,j]] += wgts_nodes[1:ngrid]*scale
                 k = 2
-            end
-            # include Jacobian factor consistent with original grid
-            for i in 1:n_global
-                wgts[i] *= weight_function(grid[i])::Float64
             end
         else
             grid[1] = 0.0
